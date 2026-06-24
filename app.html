@@ -680,7 +680,7 @@
 
                 <div class="toolbar">
                     <div class="toolbar-group">
-                        <button class="btn btn-primary"><span class="material-symbols-outlined">add</span> Cadastrar</button>
+                        <button class="btn btn-primary" onclick="openEnfermeiroModal()"><span class="material-symbols-outlined">add</span> Cadastrar</button>
                         <div class="toolbar-divider"></div>
                         <button class="icon-btn" data-tooltip="Filtros"><span class="material-symbols-outlined">filter_list</span></button>
                         <button class="icon-btn" data-tooltip="Limpar filtros"><span class="material-symbols-outlined">filter_list_off</span></button>
@@ -699,62 +699,17 @@
                                     <th>Nome</th>
                                     <th>COREN</th>
                                     <th class="hide-mobile">Cargo</th>
+                                    <th class="hide-mobile">Escala</th>
                                     <th>Turno</th>
                                     <th>Status</th>
                                     <th style="text-align:right;">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Ana Luiza Costa</td>
-                                    <td>COREN-SP 123456</td>
-                                    <td class="hide-mobile">Enfermeira</td>
-                                    <td>Diurno</td>
-                                    <td><span class="status-pill status-routine"><span class="dot"></span>Ativo</span></td>
-                                    <td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir"><span class="material-symbols-outlined">delete</span></button></div></td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>Fernando Stapf</td>
-                                    <td>COREN-SP 789012</td>
-                                    <td class="hide-mobile">Enfermeiro</td>
-                                    <td>Diurno</td>
-                                    <td><span class="status-pill status-routine"><span class="dot"></span>Ativo</span></td>
-                                    <td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir"><span class="material-symbols-outlined">delete</span></button></div></td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>Mariana Ribeiro</td>
-                                    <td>COREN-SP 345678</td>
-                                    <td class="hide-mobile">Técnica de Enfermagem</td>
-                                    <td>Noturno</td>
-                                    <td><span class="status-pill status-routine"><span class="dot"></span>Ativo</span></td>
-                                    <td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir"><span class="material-symbols-outlined">delete</span></button></div></td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>Rafael Oliveira</td>
-                                    <td>COREN-SP 901234</td>
-                                    <td class="hide-mobile">Enfermeiro</td>
-                                    <td>Noturno</td>
-                                    <td><span class="status-pill status-routine"><span class="dot"></span>Ativo</span></td>
-                                    <td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir"><span class="material-symbols-outlined">delete</span></button></div></td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>Camila Torres</td>
-                                    <td>COREN-SP 567890</td>
-                                    <td class="hide-mobile">Técnica de Enfermagem</td>
-                                    <td>Diurno</td>
-                                    <td><span class="status-pill status-urgent"><span class="dot"></span>Inativo</span></td>
-                                    <td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir"><span class="material-symbols-outlined">delete</span></button></div></td>
-                                </tr>
-                            </tbody>
+                            <tbody id="enfermeiros-tbody"></tbody>
                         </table>
                     </div>
                     <div class="pagination">
-                        <span>1 a 5 de 5 registros</span>
+                        <span id="enfermeiros-count">0 registros</span>
                         <div class="pagination-btns">
                             <button class="page-btn active">1</button>
                         </div>
@@ -767,13 +722,89 @@
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">Escalas</h1>
-                        <p class="page-subtitle">Gestão de escalas de plantão</p>
+                        <p class="page-subtitle" id="escalas-subtitle">Padrões recorrentes de plantão da equipe</p>
+                    </div>
+                    <div class="segmented" id="escalas-views">
+                        <button class="active" onclick="switchEscalaView('lista', this)">
+                            <span class="material-symbols-outlined">list</span> Escalas
+                        </button>
+                        <button onclick="switchEscalaView('agenda', this)">
+                            <span class="material-symbols-outlined">calendar_month</span> Agenda
+                        </button>
                     </div>
                 </div>
-                <div class="empty-state">
-                    <span class="material-symbols-outlined">calendar_month</span>
-                    <h3>Em desenvolvimento</h3>
-                    <p>Funcionalidade disponível na versão final</p>
+
+                <!-- ===== VIEW: LISTA (CRUD) ===== -->
+                <div id="escalas-view-lista">
+                    <div class="toolbar">
+                        <div class="toolbar-group">
+                            <button class="btn btn-primary" onclick="openEscalaModal()"><span class="material-symbols-outlined">add</span> Cadastrar</button>
+                            <div class="toolbar-divider"></div>
+                            <button class="icon-btn" data-tooltip="Filtros"><span class="material-symbols-outlined">filter_list</span></button>
+                            <button class="icon-btn" data-tooltip="Limpar filtros"><span class="material-symbols-outlined">filter_list_off</span></button>
+                        </div>
+                        <div class="toolbar-group">
+                            <button class="icon-btn" data-tooltip="Exportar"><span class="material-symbols-outlined">download</span></button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nome</th>
+                                        <th>Turno</th>
+                                        <th class="hide-mobile">Horário</th>
+                                        <th class="hide-mobile">Recorrência</th>
+                                        <th class="hide-mobile">Unidade / Setor</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="escalas-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="pagination">
+                            <span id="escalas-count">0 registros</span>
+                            <div class="pagination-btns">
+                                <button class="page-btn active">1</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW: AGENDA (CALENDÁRIO) ===== -->
+                <div id="escalas-view-agenda" style="display:none;">
+                    <div class="toolbar">
+                        <div class="toolbar-group">
+                            <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-secondary);">filter_alt</span>
+                            <select class="form-input form-select" id="agenda-setor" style="width:auto; min-width:190px;" onchange="renderCalendar()"></select>
+                        </div>
+                        <div class="toolbar-group">
+                            <div class="segmented" id="agenda-modes">
+                                <button class="active" onclick="setCalMode('mes', this)">Mês</button>
+                                <button onclick="setCalMode('semana', this)">Semana</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cal-toolbar">
+                        <div class="cal-nav">
+                            <button class="icon-btn" data-tooltip="Anterior" onclick="calStep(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
+                            <span class="cal-month-label" id="cal-label">—</span>
+                            <button class="icon-btn" data-tooltip="Próximo" onclick="calStep(1)"><span class="material-symbols-outlined">chevron_right</span></button>
+                            <button class="btn btn-ghost btn-sm" onclick="calToday()" style="margin-left:6px;">Hoje</button>
+                        </div>
+                        <div class="cal-legend">
+                            <span class="leg leg-dia"><span class="material-symbols-outlined">light_mode</span> Diurno</span>
+                            <span class="leg leg-noite"><span class="material-symbols-outlined">bedtime</span> Noturno</span>
+                            <span class="leg leg-vaga"><span class="material-symbols-outlined">error</span> Vaga aberta</span>
+                        </div>
+                    </div>
+
+                    <div id="calendar-host"></div>
                 </div>
             </div>
 
@@ -1234,6 +1265,205 @@
         </div>
     </div>
 
+    <!-- ==================== ESCALA MODAL ==================== -->
+    <div class="modal-backdrop" id="escala-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="escala-modal-title">Cadastro de Escala</h3>
+                <button class="modal-close" onclick="closeEscalaModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="escala-id">
+                <div class="form-group">
+                    <label class="form-label">Nome</label>
+                    <input type="text" class="form-input" id="escala-nome" placeholder="Ex: Dia 1, Noite 2, Manhã">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Turno</label>
+                    <select class="form-input form-select" id="escala-turno">
+                        <option value="Diurno">Diurno</option>
+                        <option value="Noturno">Noturno</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Horário início</label>
+                        <input type="time" class="form-input" id="escala-inicio" value="07:00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Horário fim</label>
+                        <input type="time" class="form-input" id="escala-fim" value="19:00">
+                    </div>
+                </div>
+                <span class="form-hint" style="margin:-12px 0 18px;">O horário define qual turno está ativo no momento.</span>
+                <div class="form-group">
+                    <label class="form-label">Recorrência</label>
+                    <select class="form-input form-select" id="escala-recorrencia" onchange="onRecorrenciaChange()">
+                        <option value="impares">Dias ímpares</option>
+                        <option value="pares">Dias pares</option>
+                        <option value="semana">Dias da semana</option>
+                        <option value="todos">Todos os dias</option>
+                    </select>
+                </div>
+                <div class="form-group form-conditional" id="escala-dias-wrap">
+                    <label class="form-label">Dias da semana</label>
+                    <div class="chip-check-group" id="escala-dias"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unidade</label>
+                    <select class="form-input form-select" id="escala-unidade"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Setor(es)</label>
+                    <div class="chip-check-group" id="escala-setores"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Status</label>
+                    <select class="form-input form-select" id="escala-status">
+                        <option value="Ativa">Ativa</option>
+                        <option value="Inativa">Inativa</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeEscalaModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEscala()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ENFERMEIRO MODAL ==================== -->
+    <div class="modal-backdrop" id="enfermeiro-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="enfermeiro-modal-title">Cadastro de Enfermeiro</h3>
+                <button class="modal-close" onclick="closeEnfermeiroModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="enfermeiro-id">
+                <div class="form-group">
+                    <label class="form-label">Nome</label>
+                    <input type="text" class="form-input" id="enf-nome" placeholder="Nome completo">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">COREN</label>
+                    <input type="text" class="form-input" id="enf-coren" placeholder="Ex: COREN-SP 123456">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cargo</label>
+                    <select class="form-input form-select" id="enf-cargo">
+                        <option value="Enfermeira">Enfermeira</option>
+                        <option value="Enfermeiro">Enfermeiro</option>
+                        <option value="Técnica de Enfermagem">Técnica de Enfermagem</option>
+                        <option value="Técnico de Enfermagem">Técnico de Enfermagem</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Escala</label>
+                    <select class="form-input form-select" id="enf-escala" onchange="onEnfEscalaChange()"></select>
+                    <span class="form-hint">Escala regular do profissional (apenas escalas ativas).</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Turno</label>
+                    <div class="form-derived is-empty" id="enf-turno-derived">
+                        <span class="material-symbols-outlined">schedule</span>
+                        <span id="enf-turno-derived-text">Definido pela escala associada</span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Status</label>
+                    <select class="form-input form-select" id="enf-status">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeEnfermeiroModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEnfermeiro()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DIA (AGENDA) MODAL ==================== -->
+    <div class="modal-backdrop" id="dia-modal">
+        <div class="modal" style="max-width:560px;">
+            <div class="modal-header">
+                <h3 id="dia-modal-title">Dia</h3>
+                <button class="modal-close" onclick="closeDiaModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body" id="dia-modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeDiaModal()">Fechar</button>
+                <button class="btn btn-primary" onclick="openDayAction('adicionar', null)"><span class="material-symbols-outlined">person_add</span> Adicionar profissional</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DIA — AÇÃO RÁPIDA MODAL ==================== -->
+    <div class="modal-backdrop" id="dia-action-modal">
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+                <h3 id="dia-action-title">Ação</h3>
+                <button class="modal-close" onclick="closeDayAction()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="dia-action-context" style="font-size:13px; color:var(--text-secondary); margin-bottom:18px;"></p>
+                <div id="dia-action-body"></div>
+                <div class="form-group form-conditional" id="dia-action-scope-wrap" style="margin-bottom:0;">
+                    <label class="form-label">Aplicar alteração</label>
+                    <div class="scope-choice">
+                        <label class="scope-opt selected" id="scope-opt-dia">
+                            <input type="radio" name="dia-action-scope" value="dia" checked onchange="updateScopeUI()">
+                            <span>
+                                <span class="scope-opt-title">Somente neste dia</span>
+                                <span class="scope-opt-desc">Vira exceção apenas nesta data. Os demais dias seguem a escala normal.</span>
+                            </span>
+                        </label>
+                        <label class="scope-opt" id="scope-opt-desde">
+                            <input type="radio" name="dia-action-scope" value="desde" onchange="updateScopeUI()">
+                            <span>
+                                <span class="scope-opt-title">Neste dia e nos seguintes</span>
+                                <span class="scope-opt-desc">Altera a base recorrente a partir desta data.</span>
+                            </span>
+                        </label>
+                        <label class="scope-opt" id="scope-opt-intervalo">
+                            <input type="radio" name="dia-action-scope" value="intervalo" onchange="updateScopeUI()">
+                            <span>
+                                <span class="scope-opt-title">Por intervalo de dias</span>
+                                <span class="scope-opt-desc">Aplica de uma data inicial até uma data final.</span>
+                            </span>
+                        </label>
+                        <div class="form-conditional" id="scope-intervalo-wrap" style="margin-top:2px;">
+                            <div class="form-row">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label">De</label>
+                                    <input type="date" class="form-input" id="scope-intervalo-inicio">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label class="form-label">Até</label>
+                                    <input type="date" class="form-input" id="scope-intervalo-fim">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeDayAction()">Cancelar</button>
+                <button class="btn btn-primary" id="dia-action-confirm" onclick="confirmDayAction()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-backdrop" id="install-modal" onclick="if (event.target === this) closeInstallModal(true)">
         <div class="modal" style="max-width:540px;">
             <div class="modal-header">
@@ -1328,6 +1558,7 @@
     <div id="toast">
         <span class="material-symbols-outlined">check_circle</span>
         <span id="toast-msg">Ação realizada com sucesso</span>
+        <button class="toast-undo" id="toast-undo" onclick="undoLastAction()"><span class="material-symbols-outlined">undo</span> Desfazer</button>
     </div>
 
     <script>
@@ -1848,15 +2079,805 @@
             document.getElementById('crud-modal').classList.remove('open');
         }
 
-        // ===== 12. TOAST =====
-        function showToast(msg) {
+        // ===== 12. TOAST (com suporte a Desfazer) =====
+        var toastTimer = null;
+        var toastUndoFn = null;
+        function showToast(msg, undoFn) {
             var toast = document.getElementById('toast');
             document.getElementById('toast-msg').textContent = msg;
+            toastUndoFn = (typeof undoFn === 'function') ? undoFn : null;
+            toast.classList.toggle('has-undo', !!toastUndoFn);
             toast.classList.add('show');
-            setTimeout(function() {
-                toast.classList.remove('show');
-            }, 3000);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toast.classList.remove('show', 'has-undo');
+                toastUndoFn = null;
+            }, toastUndoFn ? 5000 : 3000);
         }
+
+        function undoLastAction() {
+            var fn = toastUndoFn;
+            toastUndoFn = null;
+            var toast = document.getElementById('toast');
+            toast.classList.remove('show', 'has-undo');
+            if (toastTimer) clearTimeout(toastTimer);
+            if (fn) fn();
+        }
+    </script>
+
+    <!-- ==================== ESCALAS / ENFERMEIROS / AGENDA ==================== -->
+    <script>
+        // ===== Dados de referência (mock) =====
+        var UNIDADES = ['ALA A', 'ALA B'];
+        var SETORES = ['Clínica Médica', 'UTI', 'Pronto-Socorro'];
+        var DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        var WEEKDAYS_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+        // ===== Estado mutável (mock) =====
+        var escalasData = [
+            { id: 1, nome: 'Dia 1', turno: 'Diurno', inicio: '07:00', fim: '19:00', recorrencia: 'impares', dias: [], unidade: 'ALA A', setores: ['Clínica Médica', 'UTI'], status: 'Ativa' },
+            { id: 2, nome: 'Dia 2', turno: 'Diurno', inicio: '07:00', fim: '19:00', recorrencia: 'pares', dias: [], unidade: 'ALA A', setores: ['Clínica Médica'], status: 'Ativa' },
+            { id: 3, nome: 'Noite 1', turno: 'Noturno', inicio: '19:00', fim: '07:00', recorrencia: 'impares', dias: [], unidade: 'ALA A', setores: ['Clínica Médica', 'UTI'], status: 'Ativa' },
+            { id: 4, nome: 'Noite 2', turno: 'Noturno', inicio: '19:00', fim: '07:00', recorrencia: 'pares', dias: [], unidade: 'ALA A', setores: ['Clínica Médica'], status: 'Ativa' }
+        ];
+        var escalaSeq = 4;
+
+        var enfermeirosData = [
+            { id: 1, nome: 'Ana Luiza Costa', coren: 'COREN-SP 123456', cargo: 'Enfermeira', escalaId: 1, status: 'Ativo' },
+            { id: 2, nome: 'Fernando Stapf', coren: 'COREN-SP 789012', cargo: 'Enfermeiro', escalaId: 2, status: 'Ativo' },
+            { id: 3, nome: 'Mariana Ribeiro', coren: 'COREN-SP 345678', cargo: 'Técnica de Enfermagem', escalaId: 3, status: 'Ativo' },
+            { id: 4, nome: 'Rafael Oliveira', coren: 'COREN-SP 901234', cargo: 'Enfermeiro', escalaId: 4, status: 'Ativo' },
+            { id: 5, nome: 'Camila Torres', coren: 'COREN-SP 567890', cargo: 'Técnica de Enfermagem', escalaId: 1, status: 'Inativo' }
+        ];
+        var enfSeq = 5;
+
+        // Exceções da agenda (sobrescrevem a recorrência em datas específicas)
+        var excecoes = [];
+
+        // ===== Helpers =====
+        function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function ymd(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+        function dateKey(date) { return ymd(date.getFullYear(), date.getMonth(), date.getDate()); }
+        function parseKey(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        function escalaById(id) { for (var i = 0; i < escalasData.length; i++) if (escalasData[i].id === id) return escalasData[i]; return null; }
+        function enfById(id) { for (var i = 0; i < enfermeirosData.length; i++) if (enfermeirosData[i].id === id) return enfermeirosData[i]; return null; }
+        function isTec(n) { return /T[ée]cn/i.test(n.cargo); }
+        function categoriaLabel(n) { return n.cargo; }
+        function firstName(nome) { return nome.split(' ')[0]; }
+        function iniciais(nome) {
+            var parts = nome.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+        function turnoIcon(turno) { return turno === 'Noturno' ? 'bedtime' : 'light_mode'; }
+        function turnoText(turno) {
+            var color = turno === 'Noturno' ? 'var(--moderate)' : '#B45309';
+            return '<span class="material-symbols-outlined" style="font-size:15px; vertical-align:-3px; color:' + color + ';">' + turnoIcon(turno) + '</span> ' + turno;
+        }
+        function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+        function recorrenciaLabel(e) {
+            if (e.recorrencia === 'impares') return 'Dias ímpares';
+            if (e.recorrencia === 'pares') return 'Dias pares';
+            if (e.recorrencia === 'todos') return 'Todos os dias';
+            if (e.recorrencia === 'semana') {
+                var d = (e.dias || []).slice().sort(function(a, b) { return a - b; });
+                if (d.length === 5 && d.join(',') === '1,2,3,4,5') return 'Seg a Sex';
+                if (d.length === 7) return 'Todos os dias';
+                if (d.length === 0) return 'Dias da semana';
+                return d.map(function(i) { return DIAS_SEMANA[i]; }).join(', ');
+            }
+            return '—';
+        }
+
+        // ===== Render: tabela de Escalas =====
+        function renderEscalas() {
+            var tb = document.getElementById('escalas-tbody');
+            if (!tb) return;
+            if (escalasData.length === 0) {
+                tb.innerHTML = '<tr><td colspan="8"><div class="empty-state" style="padding:32px 20px;"><span class="material-symbols-outlined">calendar_month</span><h3>Nenhuma escala cadastrada</h3><p>Clique em “Cadastrar” para criar a primeira escala.</p></div></td></tr>';
+            } else {
+                tb.innerHTML = escalasData.map(function(e) {
+                    var statusCls = e.status === 'Ativa' ? 'status-routine' : 'status-urgent';
+                    var horario = e.inicio + '–' + e.fim;
+                    var local = e.unidade + ' · ' + e.setores.join(', ');
+                    return '<tr>' +
+                        '<td>' + e.id + '</td>' +
+                        '<td><strong>' + escHtml(e.nome) + '</strong></td>' +
+                        '<td>' + turnoText(e.turno) + '</td>' +
+                        '<td class="hide-mobile">' + horario + '</td>' +
+                        '<td class="hide-mobile">' + recorrenciaLabel(e) + '</td>' +
+                        '<td class="hide-mobile">' + escHtml(local) + '</td>' +
+                        '<td><span class="status-pill ' + statusCls + '"><span class="dot"></span>' + e.status + '</span></td>' +
+                        '<td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar" onclick="editEscala(' + e.id + ')"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir" onclick="deleteEscala(' + e.id + ')"><span class="material-symbols-outlined">delete</span></button></div></td>' +
+                        '</tr>';
+                }).join('');
+            }
+            var c = document.getElementById('escalas-count');
+            if (c) c.textContent = escalasData.length === 0 ? '0 registros' : ('1 a ' + escalasData.length + ' de ' + escalasData.length + ' registros');
+        }
+
+        // ===== Render: tabela de Enfermeiros =====
+        function renderEnfermeiros() {
+            var tb = document.getElementById('enfermeiros-tbody');
+            if (!tb) return;
+            tb.innerHTML = enfermeirosData.map(function(n) {
+                var esc = escalaById(n.escalaId);
+                var statusCls = n.status === 'Ativo' ? 'status-routine' : 'status-urgent';
+                var escCell = esc ? escHtml(esc.nome) : '<span style="color:var(--text-secondary);">—</span>';
+                var turnoCell = esc ? turnoText(esc.turno) : '<span style="color:var(--text-secondary);">—</span>';
+                return '<tr>' +
+                    '<td>' + n.id + '</td>' +
+                    '<td>' + escHtml(n.nome) + '</td>' +
+                    '<td>' + escHtml(n.coren) + '</td>' +
+                    '<td class="hide-mobile">' + escHtml(n.cargo) + '</td>' +
+                    '<td class="hide-mobile">' + escCell + '</td>' +
+                    '<td>' + turnoCell + '</td>' +
+                    '<td><span class="status-pill ' + statusCls + '"><span class="dot"></span>' + n.status + '</span></td>' +
+                    '<td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar" onclick="editEnfermeiro(' + n.id + ')"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir" onclick="deleteEnfermeiro(' + n.id + ')"><span class="material-symbols-outlined">delete</span></button></div></td>' +
+                    '</tr>';
+            }).join('');
+            var c = document.getElementById('enfermeiros-count');
+            if (c) c.textContent = '1 a ' + enfermeirosData.length + ' de ' + enfermeirosData.length + ' registros';
+        }
+
+        // ===== Chips (setores / dias) =====
+        function buildSetorChips(containerId, selected) {
+            var c = document.getElementById(containerId);
+            c.innerHTML = SETORES.map(function(s, i) {
+                var id = containerId + '-' + i;
+                var chk = (selected && selected.indexOf(s) !== -1) ? 'checked' : '';
+                return '<span class="chip-check"><input type="checkbox" id="' + id + '" value="' + escHtml(s) + '" ' + chk + '><label for="' + id + '">' + escHtml(s) + '</label></span>';
+            }).join('');
+        }
+        function buildDiaChips(selected) {
+            var c = document.getElementById('escala-dias');
+            c.innerHTML = DIAS_SEMANA.map(function(d, i) {
+                var chk = (selected && selected.indexOf(i) !== -1) ? 'checked' : '';
+                return '<span class="chip-check"><input type="checkbox" id="escala-dia-' + i + '" value="' + i + '" ' + chk + '><label for="escala-dia-' + i + '">' + d + '</label></span>';
+            }).join('');
+        }
+        function readCheckedValues(containerId) {
+            return Array.prototype.slice.call(document.querySelectorAll('#' + containerId + ' input:checked')).map(function(i) { return i.value; });
+        }
+        function fillSelectOptions(sel, values, current) {
+            sel.innerHTML = values.map(function(v) {
+                return '<option value="' + escHtml(v) + '"' + (v === current ? ' selected' : '') + '>' + escHtml(v) + '</option>';
+            }).join('');
+        }
+
+        // ===== Escala: modal CRUD =====
+        function openEscalaModal() {
+            document.getElementById('escala-modal-title').textContent = 'Cadastro de Escala';
+            document.getElementById('escala-id').value = '';
+            document.getElementById('escala-nome').value = '';
+            document.getElementById('escala-turno').value = 'Diurno';
+            document.getElementById('escala-inicio').value = '07:00';
+            document.getElementById('escala-fim').value = '19:00';
+            document.getElementById('escala-recorrencia').value = 'impares';
+            document.getElementById('escala-status').value = 'Ativa';
+            fillSelectOptions(document.getElementById('escala-unidade'), UNIDADES, 'ALA A');
+            buildSetorChips('escala-setores', ['Clínica Médica']);
+            buildDiaChips([1, 2, 3, 4, 5]);
+            onRecorrenciaChange();
+            document.getElementById('escala-modal').classList.add('open');
+        }
+        function editEscala(id) {
+            var e = escalaById(id);
+            if (!e) return;
+            document.getElementById('escala-modal-title').textContent = 'Editar Escala';
+            document.getElementById('escala-id').value = e.id;
+            document.getElementById('escala-nome').value = e.nome;
+            document.getElementById('escala-turno').value = e.turno;
+            document.getElementById('escala-inicio').value = e.inicio;
+            document.getElementById('escala-fim').value = e.fim;
+            document.getElementById('escala-recorrencia').value = e.recorrencia;
+            document.getElementById('escala-status').value = e.status;
+            fillSelectOptions(document.getElementById('escala-unidade'), UNIDADES, e.unidade);
+            buildSetorChips('escala-setores', e.setores);
+            buildDiaChips(e.dias && e.dias.length ? e.dias : [1, 2, 3, 4, 5]);
+            onRecorrenciaChange();
+            document.getElementById('escala-modal').classList.add('open');
+        }
+        function closeEscalaModal() { document.getElementById('escala-modal').classList.remove('open'); }
+        function onRecorrenciaChange() {
+            var v = document.getElementById('escala-recorrencia').value;
+            document.getElementById('escala-dias-wrap').classList.toggle('show', v === 'semana');
+        }
+        function saveEscala() {
+            var nome = document.getElementById('escala-nome').value.trim();
+            if (!nome) { showToast('Informe o nome da escala'); return; }
+            var setores = readCheckedValues('escala-setores');
+            if (setores.length === 0) { showToast('Selecione ao menos um setor'); return; }
+            var recorrencia = document.getElementById('escala-recorrencia').value;
+            var dias = recorrencia === 'semana' ? readCheckedValues('escala-dias').map(Number) : [];
+            if (recorrencia === 'semana' && dias.length === 0) { showToast('Selecione ao menos um dia da semana'); return; }
+            var rec = {
+                nome: nome,
+                turno: document.getElementById('escala-turno').value,
+                inicio: document.getElementById('escala-inicio').value,
+                fim: document.getElementById('escala-fim').value,
+                recorrencia: recorrencia,
+                dias: dias,
+                unidade: document.getElementById('escala-unidade').value,
+                setores: setores,
+                status: document.getElementById('escala-status').value
+            };
+            var id = document.getElementById('escala-id').value;
+            if (id) {
+                var e = escalaById(Number(id));
+                Object.keys(rec).forEach(function(k) { e[k] = rec[k]; });
+                showToast('Escala atualizada com sucesso');
+            } else {
+                rec.id = ++escalaSeq;
+                escalasData.push(rec);
+                showToast('Escala cadastrada com sucesso');
+            }
+            closeEscalaModal();
+            renderEscalas();
+            renderEnfermeiros();
+            fillAgendaSetor();
+            renderCalendar();
+        }
+        function deleteEscala(id) {
+            var idx = escalasData.findIndex(function(e) { return e.id === id; });
+            if (idx === -1) return;
+            var removed = escalasData[idx];
+            escalasData.splice(idx, 1);
+            // desassocia enfermeiros que usavam esta escala
+            var afetados = [];
+            enfermeirosData.forEach(function(n) { if (n.escalaId === id) { afetados.push(n.id); n.escalaId = null; } });
+            renderEscalas();
+            renderEnfermeiros();
+            fillAgendaSetor();
+            renderCalendar();
+            showToast('Escala “' + removed.nome + '” excluída', function() {
+                escalasData.splice(idx, 0, removed);
+                afetados.forEach(function(eid) { var n = enfById(eid); if (n) n.escalaId = id; });
+                renderEscalas(); renderEnfermeiros(); fillAgendaSetor(); renderCalendar();
+            });
+        }
+
+        // ===== Enfermeiro: modal CRUD =====
+        function fillEnfEscalaSelect(current) {
+            var sel = document.getElementById('enf-escala');
+            var opts = '<option value="">Sem escala</option>';
+            var ativas = escalasData.filter(function(e) { return e.status === 'Ativa'; });
+            // mantém a escala atual mesmo se estiver inativa
+            var cur = current ? escalaById(current) : null;
+            if (cur && cur.status !== 'Ativa') {
+                opts += '<option value="' + cur.id + '" selected>' + escHtml(cur.nome + ' · ' + cur.turno + ' (inativa)') + '</option>';
+            }
+            opts += ativas.map(function(e) {
+                var sel2 = e.id === current ? ' selected' : '';
+                return '<option value="' + e.id + '"' + sel2 + '>' + escHtml(e.nome + ' · ' + e.turno + ' · ' + e.inicio + '–' + e.fim) + '</option>';
+            }).join('');
+            sel.innerHTML = opts;
+        }
+        function openEnfermeiroModal() {
+            document.getElementById('enfermeiro-modal-title').textContent = 'Cadastro de Enfermeiro';
+            document.getElementById('enfermeiro-id').value = '';
+            document.getElementById('enf-nome').value = '';
+            document.getElementById('enf-coren').value = '';
+            document.getElementById('enf-cargo').value = 'Enfermeira';
+            document.getElementById('enf-status').value = 'Ativo';
+            fillEnfEscalaSelect(null);
+            onEnfEscalaChange();
+            document.getElementById('enfermeiro-modal').classList.add('open');
+        }
+        function editEnfermeiro(id) {
+            var n = enfById(id);
+            if (!n) return;
+            document.getElementById('enfermeiro-modal-title').textContent = 'Editar Enfermeiro';
+            document.getElementById('enfermeiro-id').value = n.id;
+            document.getElementById('enf-nome').value = n.nome;
+            document.getElementById('enf-coren').value = n.coren;
+            document.getElementById('enf-cargo').value = n.cargo;
+            document.getElementById('enf-status').value = n.status;
+            fillEnfEscalaSelect(n.escalaId);
+            onEnfEscalaChange();
+            document.getElementById('enfermeiro-modal').classList.add('open');
+        }
+        function closeEnfermeiroModal() { document.getElementById('enfermeiro-modal').classList.remove('open'); }
+        function onEnfEscalaChange() {
+            var val = document.getElementById('enf-escala').value;
+            var d = document.getElementById('enf-turno-derived');
+            var t = document.getElementById('enf-turno-derived-text');
+            var esc = val ? escalaById(Number(val)) : null;
+            if (esc) {
+                d.classList.remove('is-empty');
+                t.innerHTML = turnoText(esc.turno) + ' · ' + esc.inicio + '–' + esc.fim;
+            } else {
+                d.classList.add('is-empty');
+                t.textContent = 'Definido pela escala associada';
+            }
+        }
+        function saveEnfermeiro() {
+            var nome = document.getElementById('enf-nome').value.trim();
+            if (!nome) { showToast('Informe o nome do profissional'); return; }
+            var escVal = document.getElementById('enf-escala').value;
+            var rec = {
+                nome: nome,
+                coren: document.getElementById('enf-coren').value.trim(),
+                cargo: document.getElementById('enf-cargo').value,
+                escalaId: escVal ? Number(escVal) : null,
+                status: document.getElementById('enf-status').value
+            };
+            var id = document.getElementById('enfermeiro-id').value;
+            if (id) {
+                var n = enfById(Number(id));
+                Object.keys(rec).forEach(function(k) { n[k] = rec[k]; });
+                showToast('Profissional atualizado com sucesso');
+            } else {
+                rec.id = ++enfSeq;
+                enfermeirosData.push(rec);
+                showToast('Profissional cadastrado com sucesso');
+            }
+            closeEnfermeiroModal();
+            renderEnfermeiros();
+            renderCalendar();
+        }
+        function deleteEnfermeiro(id) {
+            var idx = enfermeirosData.findIndex(function(n) { return n.id === id; });
+            if (idx === -1) return;
+            var removed = enfermeirosData[idx];
+            enfermeirosData.splice(idx, 1);
+            renderEnfermeiros();
+            renderCalendar();
+            showToast('Profissional “' + removed.nome + '” excluído', function() {
+                enfermeirosData.splice(idx, 0, removed);
+                renderEnfermeiros();
+                renderCalendar();
+            });
+        }
+
+        // ===== View toggle (Lista / Agenda) =====
+        function switchEscalaView(view, btn) {
+            document.querySelectorAll('#escalas-views button').forEach(function(b) { b.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            var lista = document.getElementById('escalas-view-lista');
+            var agenda = document.getElementById('escalas-view-agenda');
+            var sub = document.getElementById('escalas-subtitle');
+            if (view === 'agenda') {
+                lista.style.display = 'none';
+                agenda.style.display = 'block';
+                sub.textContent = 'Agenda de escalas — quem está escalado em cada dia';
+                fillAgendaSetor();
+                renderCalendar();
+            } else {
+                agenda.style.display = 'none';
+                lista.style.display = 'block';
+                sub.textContent = 'Padrões recorrentes de plantão da equipe';
+            }
+        }
+
+        // ===== Agenda (calendário) =====
+        var calRef = new Date();
+        var calMode = 'mes';
+
+        function fillAgendaSetor() {
+            var sel = document.getElementById('agenda-setor');
+            if (!sel) return;
+            var used = [];
+            escalasData.forEach(function(e) { e.setores.forEach(function(s) { if (used.indexOf(s) === -1) used.push(s); }); });
+            if (used.length === 0) used = SETORES.slice();
+            var prev = sel.value;
+            sel.innerHTML = used.map(function(s) { return '<option value="' + escHtml(s) + '">' + escHtml(s) + '</option>'; }).join('');
+            if (prev && used.indexOf(prev) !== -1) sel.value = prev;
+        }
+        function setCalMode(mode, btn) {
+            calMode = mode;
+            document.querySelectorAll('#agenda-modes button').forEach(function(b) { b.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            renderCalendar();
+        }
+        function calStep(dir) {
+            if (calMode === 'mes') calRef.setMonth(calRef.getMonth() + dir);
+            else calRef.setDate(calRef.getDate() + 7 * dir);
+            renderCalendar();
+        }
+        function calToday() { calRef = new Date(); renderCalendar(); }
+
+        function escalaAplicaNoDia(esc, date) {
+            var dnum = date.getDate();
+            if (esc.recorrencia === 'impares') return dnum % 2 === 1;
+            if (esc.recorrencia === 'pares') return dnum % 2 === 0;
+            if (esc.recorrencia === 'todos') return true;
+            if (esc.recorrencia === 'semana') return esc.dias && esc.dias.indexOf(date.getDay()) !== -1;
+            return false;
+        }
+        function acaoPrio(a) { return ({ ausente: 0, ferias: 0, trocar: 1, adicionar: 2, preencher: 3 })[a] || 1; }
+
+        function scheduleFor(date, setor) {
+            var result = { Diurno: [], Noturno: [] };
+            var key = dateKey(date);
+            escalasData.forEach(function(esc) {
+                if (esc.status !== 'Ativa') return;
+                if (esc.setores.indexOf(setor) === -1) return;
+                if (!escalaAplicaNoDia(esc, date)) return;
+                enfermeirosData.forEach(function(n) {
+                    if (n.status !== 'Ativo' || n.escalaId !== esc.id) return;
+                    result[esc.turno].push({ enfId: n.id, escalaId: esc.id, estado: 'ativo', origem: 'recorrente' });
+                });
+            });
+            var apply = excecoes.filter(function(x) {
+                if (x.setor && x.setor !== setor) return false;
+                if (x.acao === 'ferias') return x.data <= key && key <= (x.fim || x.data);
+                if (x.escopo === 'intervalo') return x.data <= key && key <= (x.fim || x.data);
+                if (x.escopo === 'desde') return x.data <= key;
+                return x.data === key;
+            }).sort(function(a, b) {
+                if (a.data !== b.data) return a.data < b.data ? -1 : 1;
+                return acaoPrio(a.acao) - acaoPrio(b.acao);
+            });
+            apply.forEach(function(x) { applyExcecao(x, result); });
+            return result;
+        }
+        function applyExcecao(x, result) {
+            var arr = result[x.turno] || (result[x.turno] = []);
+            function removeEnf(id) {
+                for (var i = 0; i < arr.length; i++) if (arr[i].enfId === id && !arr[i].vaga) { arr.splice(i, 1); return true; }
+                return false;
+            }
+            if (x.acao === 'ausente' || x.acao === 'ferias') {
+                var existed = removeEnf(x.enfId);
+                if (existed) {
+                    if (x.substitutoId) arr.push({ enfId: x.substitutoId, estado: 'ativo', origem: 'substituto' });
+                    else arr.push({ enfId: x.enfId, estado: (x.acao === 'ferias' ? 'ferias' : 'ausente'), origem: x.acao, vaga: true });
+                }
+            } else if (x.acao === 'trocar') {
+                var ex = removeEnf(x.enfId);
+                if (ex && x.substitutoId) arr.push({ enfId: x.substitutoId, estado: 'ativo', origem: 'troca' });
+                else if (ex) arr.push({ enfId: x.enfId, estado: 'ausente', origem: 'troca', vaga: true });
+            } else if (x.acao === 'adicionar') {
+                if (!arr.some(function(p) { return p.enfId === x.addId; })) arr.push({ enfId: x.addId, estado: 'ativo', origem: 'extra' });
+            } else if (x.acao === 'preencher') {
+                for (var j = 0; j < arr.length; j++) {
+                    if (arr[j].enfId === x.enfId && arr[j].vaga) { arr[j] = { enfId: x.substitutoId, estado: 'ativo', origem: 'substituto' }; break; }
+                }
+            }
+        }
+        function countAtivos(arr) { return arr.filter(function(p) { return p.estado === 'ativo'; }).length; }
+        function countVagas(arr) { return arr.filter(function(p) { return p.vaga; }).length; }
+
+        function renderCalendar() {
+            var selEl = document.getElementById('agenda-setor');
+            if (!selEl) return;
+            var setor = selEl.value || SETORES[0];
+            if (calMode === 'semana') renderWeek(setor);
+            else renderMonth(setor);
+            updateCalLabel(setor);
+        }
+        function updateCalLabel() {
+            var lbl = document.getElementById('cal-label');
+            if (calMode === 'mes') {
+                lbl.textContent = capitalize(calRef.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }));
+            } else {
+                var start = weekStart(calRef);
+                var end = new Date(start); end.setDate(start.getDate() + 6);
+                var sameMonth = start.getMonth() === end.getMonth();
+                if (sameMonth) lbl.textContent = start.getDate() + '–' + end.getDate() + ' de ' + capitalize(start.toLocaleDateString('pt-BR', { month: 'long' }));
+                else lbl.textContent = start.getDate() + ' ' + start.toLocaleDateString('pt-BR', { month: 'short' }) + ' – ' + end.getDate() + ' ' + end.toLocaleDateString('pt-BR', { month: 'short' });
+            }
+        }
+        function weekStart(date) { var d = new Date(date); d.setDate(d.getDate() - d.getDay()); d.setHours(0, 0, 0, 0); return d; }
+
+        function shiftChips(dia, noite) {
+            var s = '';
+            var nDia = countAtivos(dia), nNoite = countAtivos(noite);
+            if (nDia > 0) s += '<span class="cal-shift cal-shift-dia"><span class="material-symbols-outlined">light_mode</span>' + nDia + '</span>';
+            if (nNoite > 0) s += '<span class="cal-shift cal-shift-noite"><span class="material-symbols-outlined">bedtime</span>' + nNoite + '</span>';
+            return s;
+        }
+        function namesBlock(arr) {
+            return arr.map(function(p) {
+                if (p.vaga) return '<div class="cal-name" style="color:var(--emergency);"><span class="mini-avatar" style="background:transparent;border:1px dashed var(--emergency);color:var(--emergency);">!</span>Vaga aberta</div>';
+                var n = enfById(p.enfId); if (!n) return '';
+                var avSt = isTec(n) ? ' style="background:var(--calling);"' : '';
+                return '<div class="cal-name"><span class="mini-avatar"' + avSt + '>' + iniciais(n.nome) + '</span>' + escHtml(firstName(n.nome)) + '</div>';
+            }).join('');
+        }
+        function renderDayCell(date, setor, todayKey, weekView) {
+            var sched = scheduleFor(date, setor);
+            var dia = sched.Diurno, noite = sched.Noturno;
+            var vagas = countVagas(dia) + countVagas(noite);
+            var key = dateKey(date);
+            var cls = 'cal-cell' + (key === todayKey ? ' cal-today' : '');
+            var vagaBadge = vagas > 0 ? '<span class="cal-vaga"><span class="material-symbols-outlined">error</span>' + vagas + '</span>' : '';
+            var body = '<div class="cal-shifts">' + shiftChips(dia, noite);
+            if (weekView) {
+                var names = namesBlock(dia.filter(onlyShown)) + namesBlock(noite.filter(onlyShown));
+                body += '<div class="cal-names">' + names + '</div>';
+            }
+            body += '</div>';
+            return '<div class="' + cls + '" onclick="openDiaModal(\'' + key + '\')"><div class="cal-daynum">' + date.getDate() + '</div>' + vagaBadge + body + '</div>';
+        }
+        function onlyShown(p) { return p.estado === 'ativo' || p.vaga; }
+
+        function renderMonth(setor) {
+            var host = document.getElementById('calendar-host');
+            var y = calRef.getFullYear(), m = calRef.getMonth();
+            var startDow = new Date(y, m, 1).getDay();
+            var daysInMonth = new Date(y, m + 1, 0).getDate();
+            var todayKey = dateKey(new Date());
+            var head = '<div class="cal-weekdays">' + DIAS_SEMANA.map(function(d) { return '<div class="cal-weekday">' + d + '</div>'; }).join('') + '</div>';
+            var grid = '';
+            for (var i = 0; i < startDow; i++) grid += '<div class="cal-cell cal-out"></div>';
+            for (var d = 1; d <= daysInMonth; d++) grid += renderDayCell(new Date(y, m, d), setor, todayKey, false);
+            var trailing = (7 - ((startDow + daysInMonth) % 7)) % 7;
+            for (var t = 0; t < trailing; t++) grid += '<div class="cal-cell cal-out"></div>';
+            host.innerHTML = '<div class="calendar">' + head + '<div class="cal-grid">' + grid + '</div></div>';
+        }
+        function renderWeek(setor) {
+            var host = document.getElementById('calendar-host');
+            var start = weekStart(calRef);
+            var todayKey = dateKey(new Date());
+            var head = '<div class="cal-weekdays">' + DIAS_SEMANA.map(function(d, i) {
+                var dt = new Date(start); dt.setDate(start.getDate() + i);
+                return '<div class="cal-weekday">' + d + ' ' + dt.getDate() + '</div>';
+            }).join('') + '</div>';
+            var grid = '';
+            for (var i = 0; i < 7; i++) {
+                var dt = new Date(start); dt.setDate(start.getDate() + i);
+                grid += renderDayCell(dt, setor, todayKey, true);
+            }
+            host.innerHTML = '<div class="calendar">' + head + '<div class="cal-grid cal-week">' + grid + '</div></div>';
+        }
+
+        // ===== Modal do dia =====
+        var diaModalKey = null;
+        var diaModalSetor = null;
+        function openDiaModal(key) {
+            diaModalKey = key;
+            diaModalSetor = document.getElementById('agenda-setor').value || SETORES[0];
+            renderDiaModal();
+            document.getElementById('dia-modal').classList.add('open');
+        }
+        function closeDiaModal() { document.getElementById('dia-modal').classList.remove('open'); }
+        function renderDiaModal() {
+            var date = parseKey(diaModalKey);
+            var sched = scheduleFor(date, diaModalSetor);
+            var titulo = capitalize(date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+            document.getElementById('dia-modal-title').textContent = titulo;
+            var nDia = countAtivos(sched.Diurno), nNoite = countAtivos(sched.Noturno);
+            var vagas = countVagas(sched.Diurno) + countVagas(sched.Noturno);
+            var meta = '<div class="day-modal-meta">' +
+                '<span class="status-pill status-moderate"><span class="material-symbols-outlined" style="font-size:13px;">apartment</span>&nbsp;' + escHtml(diaModalSetor) + '</span>' +
+                '<span><span class="material-symbols-outlined" style="font-size:15px; vertical-align:-3px; color:#B45309;">light_mode</span> ' + nDia + ' diurno</span>' +
+                '<span><span class="material-symbols-outlined" style="font-size:15px; vertical-align:-3px; color:var(--moderate);">bedtime</span> ' + nNoite + ' noturno</span>' +
+                (vagas > 0 ? '<span style="color:var(--emergency); font-weight:600;"><span class="material-symbols-outlined" style="font-size:15px; vertical-align:-3px;">error</span> ' + vagas + ' vaga(s)</span>' : '') +
+                '</div>';
+            document.getElementById('dia-modal-body').innerHTML = meta +
+                diaModalSection('Diurno', sched.Diurno) +
+                diaModalSection('Noturno', sched.Noturno);
+        }
+        function diaModalSection(turno, arr) {
+            var icon = turnoIcon(turno);
+            var titleCls = turno === 'Noturno' ? 'title-noite' : 'title-dia';
+            var rows = arr.length === 0
+                ? '<div style="font-size:13px; color:var(--text-secondary); padding:6px 2px;">Nenhum profissional escalado neste turno.</div>'
+                : arr.map(function(p) { return renderDiaPerson(p, turno); }).join('');
+            return '<div class="day-modal-section">' +
+                '<div class="day-modal-section-title"><span class="material-symbols-outlined ' + titleCls + '">' + icon + '</span> Turno ' + turno + '</div>' +
+                rows +
+                '</div>';
+        }
+        function renderDiaPerson(p, turno) {
+            if (p.vaga) {
+                var nm = p.enfId ? enfById(p.enfId) : null;
+                var label = p.estado === 'ferias' ? 'Férias' : (p.estado === 'ausente' ? 'Ausente' : 'Vaga aberta');
+                var badgeCls = p.estado === 'ferias' ? 'status-moderate' : (p.estado === 'ausente' ? 'status-urgent' : 'status-emergency');
+                var avatar = nm
+                    ? '<div class="p-avatar' + (isTec(nm) ? ' cat-tecnico' : '') + '" style="opacity:.5;">' + iniciais(nm.nome) + '</div>'
+                    : '<div class="p-avatar"><span class="material-symbols-outlined">person_off</span></div>';
+                var info = nm
+                    ? '<div class="day-person-name">' + escHtml(nm.nome) + '</div><div class="day-person-cat">' + escHtml(categoriaLabel(nm)) + ' · vaga aberta</div>'
+                    : '<div class="day-person-name">Vaga aberta</div><div class="day-person-cat">Sem profissional neste turno</div>';
+                return '<div class="day-person is-vaga' + (nm ? ' is-off' : '') + '">' +
+                    avatar +
+                    '<div class="day-person-info">' + info + '</div>' +
+                    '<span class="status-pill ' + badgeCls + '"><span class="dot"></span>' + label + '</span>' +
+                    '<button class="btn btn-secondary btn-sm" style="margin-left:8px; white-space:nowrap;" onclick="openDayAction(\'substituir-vaga\',' + (nm ? nm.id : 'null') + ',\'' + turno + '\')">Escalar substituto</button>' +
+                    '</div>';
+            }
+            var n = enfById(p.enfId);
+            if (!n) return '';
+            var avatarCls = 'p-avatar' + (isTec(n) ? ' cat-tecnico' : '');
+            var tag = p.origem === 'extra' ? ' <span class="attendant-tag">Extra</span>' : ((p.origem === 'substituto' || p.origem === 'troca') ? ' <span class="attendant-tag">Substituto</span>' : '');
+            return '<div class="day-person">' +
+                '<div class="' + avatarCls + '">' + iniciais(n.nome) + '</div>' +
+                '<div class="day-person-info"><div class="day-person-name">' + escHtml(n.nome) + tag + '</div><div class="day-person-cat">' + escHtml(categoriaLabel(n)) + '</div></div>' +
+                '<span class="status-pill status-routine"><span class="dot"></span>Ativo</span>' +
+                '<div class="row-menu-wrap">' +
+                    '<button class="icon-btn" data-tooltip="Ações" onclick="toggleRowMenu(event, this)"><span class="material-symbols-outlined">more_vert</span></button>' +
+                    '<div class="row-menu">' +
+                        '<button onclick="openDayAction(\'trocar\',' + n.id + ',\'' + turno + '\')"><span class="material-symbols-outlined">sync_alt</span> Trocar profissional</button>' +
+                        '<button onclick="openDayAction(\'ausente\',' + n.id + ',\'' + turno + '\')"><span class="material-symbols-outlined">event_busy</span> Marcar ausente</button>' +
+                        '<button onclick="openDayAction(\'ferias\',' + n.id + ',\'' + turno + '\')"><span class="material-symbols-outlined">beach_access</span> Férias</button>' +
+                    '</div>' +
+                '</div>' +
+                '</div>';
+        }
+        function toggleRowMenu(event, btn) {
+            event.stopPropagation();
+            var menu = btn.parentNode.querySelector('.row-menu');
+            var isOpen = menu.classList.contains('open');
+            document.querySelectorAll('.row-menu.open').forEach(function(m) { m.classList.remove('open'); });
+            if (!isOpen) menu.classList.add('open');
+        }
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.row-menu-wrap')) document.querySelectorAll('.row-menu.open').forEach(function(m) { m.classList.remove('open'); });
+        });
+
+        // ===== Ações rápidas do dia =====
+        var pendingAction = null;
+        function availableNurses(key, setor, turno, excludeId) {
+            var sched = scheduleFor(parseKey(key), setor);
+            var busy = {};
+            ['Diurno', 'Noturno'].forEach(function(t) { sched[t].forEach(function(p) { if (p.enfId && !p.vaga) busy[p.enfId] = true; }); });
+            return enfermeirosData.filter(function(n) { return n.status === 'Ativo' && !busy[n.id] && n.id !== excludeId; });
+        }
+        function nurseOptions(list) {
+            if (list.length === 0) return '<option value="">Nenhum profissional disponível</option>';
+            return '<option value="">Selecione...</option>' + list.map(function(n) {
+                return '<option value="' + n.id + '">' + escHtml(n.nome + ' · ' + n.cargo) + '</option>';
+            }).join('');
+        }
+        function openDayAction(type, enfId, turno) {
+            document.querySelectorAll('.row-menu.open').forEach(function(m) { m.classList.remove('open'); });
+            pendingAction = { type: type, enfId: enfId, turno: turno || null, key: diaModalKey, setor: diaModalSetor };
+            var n = enfId ? enfById(enfId) : null;
+            var titleEl = document.getElementById('dia-action-title');
+            var ctxEl = document.getElementById('dia-action-context');
+            var bodyEl = document.getElementById('dia-action-body');
+            var scopeWrap = document.getElementById('dia-action-scope-wrap');
+            var dataLabel = capitalize(parseKey(diaModalKey).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+            var showScope = true;
+            var body = '';
+            if (type === 'trocar') {
+                titleEl.textContent = 'Trocar profissional';
+                ctxEl.textContent = 'Substituir ' + (n ? n.nome : '') + ' no turno ' + turno + ' · ' + dataLabel + '.';
+                body = '<div class="form-group"><label class="form-label">Substituir por</label><select class="form-input form-select" id="act-substituto">' + nurseOptions(availableNurses(diaModalKey, diaModalSetor, turno, enfId)) + '</select></div>';
+            } else if (type === 'ausente') {
+                titleEl.textContent = 'Marcar ausente';
+                ctxEl.textContent = 'Marcar ' + (n ? n.nome : '') + ' como ausente no turno ' + turno + ' · ' + dataLabel + '. Isso deixa uma vaga aberta.';
+                body = '<div class="form-group"><label class="scope-opt" style="margin-bottom:12px;"><input type="checkbox" id="act-com-substituto" onchange="document.getElementById(\'act-sub-wrap\').classList.toggle(\'show\', this.checked)"><span><span class="scope-opt-title">Escalar substituto agora</span><span class="scope-opt-desc">Preenche a vaga imediatamente com outro profissional.</span></span></label></div>' +
+                    '<div class="form-group form-conditional" id="act-sub-wrap"><label class="form-label">Substituto</label><select class="form-input form-select" id="act-substituto">' + nurseOptions(availableNurses(diaModalKey, diaModalSetor, turno, enfId)) + '</select></div>';
+            } else if (type === 'ferias') {
+                titleEl.textContent = 'Período de férias';
+                ctxEl.textContent = (n ? n.nome : '') + ' em férias. No período não aparece como ativo.';
+                showScope = false;
+                var end = parseKey(diaModalKey); end.setDate(end.getDate() + 6);
+                body = '<div class="form-row"><div class="form-group"><label class="form-label">Início</label><input type="date" class="form-input" id="act-inicio" value="' + diaModalKey + '"></div>' +
+                    '<div class="form-group"><label class="form-label">Fim</label><input type="date" class="form-input" id="act-fim" value="' + dateKey(end) + '"></div></div>' +
+                    '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Substituto sugerido (opcional)</label><select class="form-input form-select" id="act-substituto">' + nurseOptions(availableNurses(diaModalKey, diaModalSetor, turno, enfId)) + '</select></div>';
+            } else if (type === 'adicionar') {
+                titleEl.textContent = 'Adicionar profissional';
+                ctxEl.textContent = 'Incluir reforço/plantão extra · ' + dataLabel + '.';
+                body = '<div class="form-group"><label class="form-label">Turno</label><select class="form-input form-select" id="act-turno" onchange="refreshActNurses()"><option value="Diurno">Diurno</option><option value="Noturno">Noturno</option></select></div>' +
+                    '<div class="form-group"><label class="form-label">Profissional</label><select class="form-input form-select" id="act-substituto">' + nurseOptions(availableNurses(diaModalKey, diaModalSetor, 'Diurno', null)) + '</select></div>';
+                pendingAction.turno = 'Diurno';
+            } else if (type === 'substituir-vaga') {
+                titleEl.textContent = 'Escalar substituto';
+                ctxEl.textContent = 'Preencher a vaga aberta no turno ' + turno + ' · ' + dataLabel + '.';
+                showScope = false;
+                body = '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Substituto</label><select class="form-input form-select" id="act-substituto">' + nurseOptions(availableNurses(diaModalKey, diaModalSetor, turno, enfId)) + '</select></div>';
+            }
+            bodyEl.innerHTML = body;
+            scopeWrap.classList.toggle('show', showScope);
+            if (showScope) {
+                document.querySelector('input[name="dia-action-scope"][value="dia"]').checked = true;
+                var endDef = parseKey(diaModalKey); endDef.setDate(endDef.getDate() + 6);
+                document.getElementById('scope-intervalo-inicio').value = diaModalKey;
+                document.getElementById('scope-intervalo-fim').value = dateKey(endDef);
+                updateScopeUI();
+            }
+            document.getElementById('dia-action-modal').classList.add('open');
+        }
+        function refreshActNurses() {
+            var turno = document.getElementById('act-turno').value;
+            pendingAction.turno = turno;
+            document.getElementById('act-substituto').innerHTML = nurseOptions(availableNurses(diaModalKey, diaModalSetor, turno, null));
+        }
+        function closeDayAction() { document.getElementById('dia-action-modal').classList.remove('open'); }
+        function getScope() {
+            var r = document.querySelector('input[name="dia-action-scope"]:checked');
+            return r ? r.value : 'dia';
+        }
+        function getScopeData() {
+            var v = getScope();
+            if (v === 'intervalo') {
+                return { escopo: 'intervalo', data: document.getElementById('scope-intervalo-inicio').value, fim: document.getElementById('scope-intervalo-fim').value };
+            }
+            return { escopo: v, data: pendingAction.key };
+        }
+        function scopeMsg(sc) {
+            if (sc.escopo === 'desde') return ' (a partir deste dia)';
+            if (sc.escopo === 'intervalo') return ' (intervalo)';
+            return '';
+        }
+        function updateScopeUI() {
+            var v = getScope();
+            document.getElementById('scope-opt-dia').classList.toggle('selected', v === 'dia');
+            document.getElementById('scope-opt-desde').classList.toggle('selected', v === 'desde');
+            document.getElementById('scope-opt-intervalo').classList.toggle('selected', v === 'intervalo');
+            document.getElementById('scope-intervalo-wrap').classList.toggle('show', v === 'intervalo');
+        }
+        function confirmDayAction() {
+            var pa = pendingAction;
+            var key = pa.key, setor = pa.setor, turno = pa.turno;
+            var snapshot = JSON.stringify(excecoes);
+            var msg = '';
+            var subSel = document.getElementById('act-substituto');
+            var subId = subSel ? (subSel.value ? Number(subSel.value) : null) : null;
+            if (pa.type === 'trocar') {
+                if (!subId) { showToast('Selecione um profissional'); return; }
+                var sc = getScopeData();
+                if (sc.escopo === 'intervalo' && (!sc.data || !sc.fim || sc.fim < sc.data)) { showToast('Informe um intervalo válido'); return; }
+                excecoes.push({ data: sc.data, fim: sc.fim, escopo: sc.escopo, setor: setor, turno: turno, acao: 'trocar', enfId: pa.enfId, substitutoId: subId });
+                msg = 'Profissional trocado' + scopeMsg(sc);
+            } else if (pa.type === 'ausente') {
+                var com = document.getElementById('act-com-substituto');
+                var withSub = com && com.checked ? subId : null;
+                if (com && com.checked && !subId) { showToast('Selecione o substituto'); return; }
+                var scA = getScopeData();
+                if (scA.escopo === 'intervalo' && (!scA.data || !scA.fim || scA.fim < scA.data)) { showToast('Informe um intervalo válido'); return; }
+                excecoes.push({ data: scA.data, fim: scA.fim, escopo: scA.escopo, setor: null, turno: turno, acao: 'ausente', enfId: pa.enfId, substitutoId: withSub });
+                msg = (withSub ? 'Ausência registrada e substituto escalado' : 'Ausência registrada — vaga aberta') + scopeMsg(scA);
+            } else if (pa.type === 'ferias') {
+                var ini = document.getElementById('act-inicio').value;
+                var fim = document.getElementById('act-fim').value;
+                if (!ini || !fim || fim < ini) { showToast('Informe um período válido'); return; }
+                excecoes.push({ data: ini, fim: fim, setor: null, turno: turno, acao: 'ferias', enfId: pa.enfId, substitutoId: subId });
+                msg = 'Férias registradas' + (subId ? ' com substituto' : '');
+            } else if (pa.type === 'adicionar') {
+                if (!subId) { showToast('Selecione um profissional'); return; }
+                var scAdd = getScopeData();
+                if (scAdd.escopo === 'intervalo' && (!scAdd.data || !scAdd.fim || scAdd.fim < scAdd.data)) { showToast('Informe um intervalo válido'); return; }
+                excecoes.push({ data: scAdd.data, fim: scAdd.fim, escopo: scAdd.escopo, setor: setor, turno: pendingAction.turno, acao: 'adicionar', addId: subId });
+                msg = 'Profissional adicionado' + (scAdd.escopo === 'dia' ? ' ao dia' : scopeMsg(scAdd));
+            } else if (pa.type === 'substituir-vaga') {
+                if (!subId) { showToast('Selecione um profissional'); return; }
+                if (pa.enfId) excecoes.push({ data: key, escopo: 'dia', setor: setor, turno: turno, acao: 'preencher', enfId: pa.enfId, substitutoId: subId });
+                else excecoes.push({ data: key, escopo: 'dia', setor: setor, turno: turno, acao: 'adicionar', addId: subId });
+                msg = 'Vaga preenchida';
+            }
+            closeDayAction();
+            renderCalendar();
+            renderDiaModal();
+            showToast(msg, function() {
+                excecoes = JSON.parse(snapshot);
+                renderCalendar();
+                renderDiaModal();
+            });
+        }
+
+        // ===== Seed de exceções de demonstração =====
+        function seedExcecoes() {
+            var today = new Date();
+            var y = today.getFullYear(), m = today.getMonth();
+            var dim = new Date(y, m + 1, 0).getDate();
+            // Vaga aberta: Mariana (Noite 1, noturno, ímpares) ausente num dia ímpar próximo
+            var od = today.getDate();
+            if (od % 2 === 0) od += 1;
+            if (od > dim) od -= 2;
+            if (od < 1) od = 1;
+            if (od % 2 === 0) od = Math.max(1, od - 1);
+            excecoes.push({ data: ymd(y, m, od), escopo: 'dia', setor: null, turno: 'Noturno', acao: 'ausente', enfId: 3, substitutoId: null });
+            // Férias: Rafael (Noite 2, noturno, pares) num intervalo desta semana/próxima
+            var fs = new Date(y, m, Math.min(dim, today.getDate() + 3));
+            var fe = new Date(y, m, Math.min(dim, today.getDate() + 7));
+            excecoes.push({ data: dateKey(fs), fim: dateKey(fe), setor: null, turno: 'Noturno', acao: 'ferias', enfId: 4, substitutoId: null });
+        }
+
+        // ===== Init =====
+        document.addEventListener('DOMContentLoaded', function() {
+            seedExcecoes();
+            renderEscalas();
+            renderEnfermeiros();
+            fillAgendaSetor();
+            renderCalendar();
+        });
     </script>
 
     <script>
