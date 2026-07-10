@@ -701,6 +701,7 @@
                                     <th class="hide-mobile">Cargo</th>
                                     <th class="hide-mobile">Escala</th>
                                     <th>Turno</th>
+                                    <th class="hide-mobile">PIN Kiosk</th>
                                     <th>Status</th>
                                     <th style="text-align:right;">Ações</th>
                                 </tr>
@@ -1374,6 +1375,16 @@
                         <span id="enf-turno-derived-text">Definido pela escala associada</span>
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="form-label">PIN do Kiosk</label>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="password" class="form-input" id="enf-pin" placeholder="4 dígitos" maxlength="4" inputmode="numeric" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" style="flex:1;">
+                        <button class="icon-btn" type="button" data-tooltip="Mostrar/ocultar" onclick="toggleEnfPinVisibility()">
+                            <span class="material-symbols-outlined" id="enf-pin-eye">visibility</span>
+                        </button>
+                    </div>
+                    <span class="form-hint">Identifica o profissional no Modo Kiosk. 4 dígitos numéricos, único por profissional. Sem PIN, o profissional não atua pelo kiosk.</span>
+                </div>
                 <div class="form-group" style="margin-bottom:0;">
                     <label class="form-label">Status</label>
                     <select class="form-input form-select" id="enf-status">
@@ -1920,11 +1931,28 @@
         var pinPatientName = '';
         var pinPatientInfo = '';
         var pinValidating = false;
+        var pinIdleTimer = null;
+        var PIN_IDLE_TIMEOUT_MS = 30000; // fecha o modal após 30s sem interação
 
-        var validPins = {
-            '1234': 'Ana L.',
-            '5678': 'Fernando S.'
-        };
+        // PIN é resolvido no cadastro de profissionais (apenas ativos)
+        function findNurseByPin(pin) {
+            for (var i = 0; i < enfermeirosData.length; i++) {
+                var n = enfermeirosData[i];
+                if (n.status === 'Ativo' && n.pin && n.pin === pin) return n;
+            }
+            return null;
+        }
+
+        function nurseShortName(nome) {
+            var parts = nome.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0];
+            return parts[0] + ' ' + parts[1][0] + '.';
+        }
+
+        function resetPinIdleTimer() {
+            if (pinIdleTimer) clearTimeout(pinIdleTimer);
+            pinIdleTimer = setTimeout(function() { closePin(); }, PIN_IDLE_TIMEOUT_MS);
+        }
 
         function openPin(name, info, action) {
             pinCode = '';
@@ -1949,16 +1977,19 @@
             document.getElementById('pin-display').classList.remove('pin-error');
             document.getElementById('pin-error-msg').style.display = 'none';
             document.getElementById('pin-modal').classList.add('open');
+            resetPinIdleTimer();
         }
 
         function closePin() {
             document.getElementById('pin-modal').classList.remove('open');
             pinCode = '';
+            if (pinIdleTimer) { clearTimeout(pinIdleTimer); pinIdleTimer = null; }
         }
 
         function pinInput(n) {
             if (pinValidating) return;
             if (pinCode.length >= 4) return;
+            resetPinIdleTimer();
             pinCode += n.toString();
             updatePinDisplay();
 
@@ -1971,6 +2002,7 @@
 
         function pinClear() {
             if (pinValidating) return;
+            resetPinIdleTimer();
             pinCode = pinCode.slice(0, -1);
             updatePinDisplay();
         }
@@ -1986,12 +2018,12 @@
         }
 
         function validatePin() {
-            var nurse = validPins[pinCode];
+            var nurse = findNurseByPin(pinCode);
             if (nurse) {
                 // Success
                 closePin();
                 if (pinAction === 'start') {
-                    handleStartAssistance(pinPatientName, pinPatientInfo, nurse);
+                    handleStartAssistance(pinPatientName, pinPatientInfo, nurseShortName(nurse.nome));
                 } else {
                     handleFinishAssistance(pinPatientName);
                 }
@@ -2123,11 +2155,11 @@
         var escalaSeq = 4;
 
         var enfermeirosData = [
-            { id: 1, nome: 'Ana Luiza Costa', coren: 'COREN-SP 123456', cargo: 'Enfermeira', escalaId: 1, status: 'Ativo' },
-            { id: 2, nome: 'Fernando Stapf', coren: 'COREN-SP 789012', cargo: 'Enfermeiro', escalaId: 2, status: 'Ativo' },
-            { id: 3, nome: 'Mariana Ribeiro', coren: 'COREN-SP 345678', cargo: 'Técnica de Enfermagem', escalaId: 3, status: 'Ativo' },
-            { id: 4, nome: 'Rafael Oliveira', coren: 'COREN-SP 901234', cargo: 'Enfermeiro', escalaId: 4, status: 'Ativo' },
-            { id: 5, nome: 'Camila Torres', coren: 'COREN-SP 567890', cargo: 'Técnica de Enfermagem', escalaId: 1, status: 'Inativo' }
+            { id: 1, nome: 'Ana Luiza Costa', coren: 'COREN-SP 123456', cargo: 'Enfermeira', escalaId: 1, status: 'Ativo', pin: '1234' },
+            { id: 2, nome: 'Fernando Stapf', coren: 'COREN-SP 789012', cargo: 'Enfermeiro', escalaId: 2, status: 'Ativo', pin: '5678' },
+            { id: 3, nome: 'Mariana Ribeiro', coren: 'COREN-SP 345678', cargo: 'Técnica de Enfermagem', escalaId: 3, status: 'Ativo', pin: '2468' },
+            { id: 4, nome: 'Rafael Oliveira', coren: 'COREN-SP 901234', cargo: 'Enfermeiro', escalaId: 4, status: 'Ativo', pin: '' },
+            { id: 5, nome: 'Camila Torres', coren: 'COREN-SP 567890', cargo: 'Técnica de Enfermagem', escalaId: 1, status: 'Inativo', pin: '9999' }
         ];
         var enfSeq = 5;
 
@@ -2213,6 +2245,7 @@
                     '<td class="hide-mobile">' + escHtml(n.cargo) + '</td>' +
                     '<td class="hide-mobile">' + escCell + '</td>' +
                     '<td>' + turnoCell + '</td>' +
+                    '<td class="hide-mobile">' + (n.pin ? '<span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle;">lock</span> ••••' : '<span style="color:var(--text-secondary);">—</span>') + '</td>' +
                     '<td><span class="status-pill ' + statusCls + '"><span class="dot"></span>' + n.status + '</span></td>' +
                     '<td><div class="table-actions"><button class="icon-btn" data-tooltip="Editar" onclick="editEnfermeiro(' + n.id + ')"><span class="material-symbols-outlined">edit</span></button><button class="icon-btn danger" data-tooltip="Excluir" onclick="deleteEnfermeiro(' + n.id + ')"><span class="material-symbols-outlined">delete</span></button></div></td>' +
                     '</tr>';
@@ -2361,6 +2394,7 @@
             document.getElementById('enf-coren').value = '';
             document.getElementById('enf-cargo').value = 'Enfermeira';
             document.getElementById('enf-status').value = 'Ativo';
+            resetEnfPinField('');
             fillEnfEscalaSelect(null);
             onEnfEscalaChange();
             document.getElementById('enfermeiro-modal').classList.add('open');
@@ -2374,9 +2408,22 @@
             document.getElementById('enf-coren').value = n.coren;
             document.getElementById('enf-cargo').value = n.cargo;
             document.getElementById('enf-status').value = n.status;
+            resetEnfPinField(n.pin || '');
             fillEnfEscalaSelect(n.escalaId);
             onEnfEscalaChange();
             document.getElementById('enfermeiro-modal').classList.add('open');
+        }
+        function resetEnfPinField(value) {
+            var input = document.getElementById('enf-pin');
+            input.value = value;
+            input.type = 'password';
+            document.getElementById('enf-pin-eye').textContent = 'visibility';
+        }
+        function toggleEnfPinVisibility() {
+            var input = document.getElementById('enf-pin');
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            document.getElementById('enf-pin-eye').textContent = showing ? 'visibility' : 'visibility_off';
         }
         function closeEnfermeiroModal() { document.getElementById('enfermeiro-modal').classList.remove('open'); }
         function onEnfEscalaChange() {
@@ -2395,15 +2442,22 @@
         function saveEnfermeiro() {
             var nome = document.getElementById('enf-nome').value.trim();
             if (!nome) { showToast('Informe o nome do profissional'); return; }
+            var id = document.getElementById('enfermeiro-id').value;
+            var pin = document.getElementById('enf-pin').value.trim();
+            if (pin && !/^\d{4}$/.test(pin)) { showToast('O PIN deve ter exatamente 4 dígitos numéricos'); return; }
+            if (pin) {
+                var dup = enfermeirosData.find(function(n) { return n.pin === pin && String(n.id) !== id; });
+                if (dup) { showToast('PIN já utilizado por ' + dup.nome); return; }
+            }
             var escVal = document.getElementById('enf-escala').value;
             var rec = {
                 nome: nome,
                 coren: document.getElementById('enf-coren').value.trim(),
                 cargo: document.getElementById('enf-cargo').value,
                 escalaId: escVal ? Number(escVal) : null,
-                status: document.getElementById('enf-status').value
+                status: document.getElementById('enf-status').value,
+                pin: pin
             };
-            var id = document.getElementById('enfermeiro-id').value;
             if (id) {
                 var n = enfById(Number(id));
                 Object.keys(rec).forEach(function(k) { n[k] = rec[k]; });
